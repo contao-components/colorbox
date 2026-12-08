@@ -42,7 +42,6 @@
 		left: false,
 		right: false,
 		fixed: false,
-		data: undefined,
 		closeButton: true,
 		fastIframe: true,
 		open: false,
@@ -1080,9 +1079,29 @@
 			photo.src = href;
 
 		} else if (href) {
-			$loadingBay.load(href, settings.get('data'), function (data, status) {
+			Promise.resolve().then(function () {
+				var url = new URL(href, document.baseURI);
+				if (!/^https?:$/.test(url.protocol)) {
+					throw new Error('Invalid content URL');
+				}
+
+				// Same-origin mode also prevents cross-origin redirects.
+				return window.fetch(url.href, {mode: 'same-origin', headers: {'X-Requested-With': 'XMLHttpRequest'}});
+			}).then(function (response) {
+				if (!response.ok) {
+					throw new Error('Failed to load content');
+				}
+
+				var isHtml = (response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase() === 'text/html';
+				return response.text().then(function (body) {
+					if (request === requests) {
+						$loadingBay[isHtml ? 'html' : 'text'](body);
+						prep($loadingBay.contents());
+					}
+				});
+			}).catch(function () {
 				if (request === requests) {
-					prep(status === 'error' ? $tag(div, 'Error').html(settings.get('xhrError')) : $(this).contents());
+					prep($tag(div, 'Error').html(settings.get('xhrError')));
 				}
 			});
 		}
