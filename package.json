@@ -1,10 +1,13 @@
 {
+    "private": true,
+    "allowScripts": {
+        "fsevents@2.3.3": true
+    },
     "devDependencies": {
         "gulp": "^5.0.0",
         "gulp-csso": "^4.0.1",
         "gulp-rename": "^2.0.0",
         "gulp-uglify": "^3.0.2"
     },
-    "private": true,
     "packageManager": "npm@11.1.0"
 }
